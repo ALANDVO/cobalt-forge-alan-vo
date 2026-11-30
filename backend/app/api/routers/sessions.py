@@ -32,6 +32,7 @@ class SR(BaseModel):
     title: str
     description: str
     status: str
+    design_tree: str = ''
     current_round: int
     created_at: datetime
     updated_at: datetime
