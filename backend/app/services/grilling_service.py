@@ -5,6 +5,9 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime, timezone
 import uuid, json
 
+# Default design tree for new grilling sessions
+DESIGN_TREE_INIT = "{}"
+
 from app.models import GrillingSession, GrillingRound, GrillingQuestion, GrillingAssumption, SessionStatus, QuestionType, QuestionStatus, DecisionRecord, DecisionStatus
 from app.services.decision_service import DecisionService
 
@@ -14,7 +17,7 @@ class GrillingService:
         self.ds = DecisionService(db)
 
     async def create_session(self, oid: uuid.UUID, t: str, d: str = "") -> GrillingSession:
-        s = GrillingSession(owner_id=oid, title=t, description=d, status=SessionStatus.ACTIVE, current_round=0, question_counter=0, assumption_counter=0, design_tree="{}")
+        s = GrillingSession(owner_id=oid, title=t, description=d, status=SessionStatus.ACTIVE, current_round=0, question_counter=0, assumption_counter=0, design_tree=DESIGN_TREE_INIT)
         self.db.add(s)
         await self.db.commit()
         await self.db.refresh(s)
