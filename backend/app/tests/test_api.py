@@ -388,3 +388,22 @@ class TestPrepareRoundQuestions:
         # Verify the question types are correct
         question_numbers = [q["number"] for q in data["questions"]]
         assert "Q1" in question_numbers  # pivot present
+
+
+class TestDesignTreeInitialization:
+    async def test_design_tree_initialized_to_empty_json(self, client: AsyncClient, demo_user: User):
+        """Test that creating a session initializes design_tree to empty JSON object."""
+        # Create a session
+        session_data = {"title": "Test Session", "description": "Test description"}
+        response = await client.post("/api/v1/sessions", json=session_data)
+        assert response.status_code == 200
+        data = response.json()
+        
+        # Verify design_tree is initialized to "{}"
+        assert data["design_tree"] == "{}", f"Expected design_tree to be '{{}}', got '{data['design_tree']}'"
+        
+        # Verify session can be retrieved and design_tree is preserved
+        get_response = await client.get(f"/api/v1/sessions/{data['id']}")
+        assert get_response.status_code == 200
+        get_data = get_response.json()
+        assert get_data["design_tree"] == "{}"
