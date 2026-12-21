@@ -98,11 +98,27 @@ class GrillingService:
         return s
 
     def compute_frontier(self, s: GrillingSession) -> List[GrillingQuestion]:
+        """Return pending questions eligible for the next round, ordered pivot-first.
+
+        A question is included in the frontier if:
+        - Its status is PENDING
+        - All its prerequisites (if any) have been answered
+
+        Questions are sorted with PIVOT questions first, then by question_number.
+        """
         aq = [q for r in s.rounds for q in r.questions]
-        an = {q.question_number for q in aq if q.status == QuestionStatus.ANSWERED}
-        f = [q for q in aq if q.status == QuestionStatus.PENDING and all(p in an for p in json.loads(q.prerequisites) if q.prerequisites)]
-        f.sort(key=lambda q: (q.question_type != QuestionType.PIVOT, q.question_number))
-        return f
+        answered_numbers: set[int] = {
+            q.question_number for q in aq if q.status == QuestionStatus.ANSWERED
+        }
+        pending = [
+            q
+            for q in aq
+            if q.status == QuestionStatus.PENDING
+            and all(p in answered_numbers for p in json.loads(q.prerequisites) if q.prerequisites)
+        ]
+        # PIVOT questions come first (question_type != PIVOT is False=0 for pivot, True=1 for detail)
+        pending.sort(key=lambda q: (q.question_type != QuestionType.PIVOT, q.question_number))
+        return pending
 
     async def prepare_round_questions(self, sid: uuid.UUID) -> Dict[str, Any]:
         s = await self.get_session(sid)
